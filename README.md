@@ -1,12 +1,16 @@
 # Treinador de cores do cubo
 
-Treino das cores oficiais de um cubo 3x3. Sem backend: a pontuação fica no navegador e o site é estático, pronto para o GitHub Pages.
+[Abrir o treino](https://ancosta1995.github.io/cube-color-trainer/)
 
-Você escolhe a cor de cima e a cor da frente, e cada uma pode ficar fixa ou aleatória. Os atalhos cobrem branco em cima, branco embaixo, azul em cima e azul embaixo. O quiz pergunta a esquerda, a direita, a trás e, quando o botão não entrega a resposta, a de baixo.
+Treino para memorizar as cores de um cubo 3x3 no esquema ocidental, o da marca Rubik: branco oposto ao amarelo, vermelho ao laranja, azul ao verde. Não há backend. A pontuação fica no navegador.
 
-O esquema é o ocidental, o da marca Rubik: branco oposto ao amarelo, vermelho ao laranja, azul ao verde. Com branco em cima e verde na frente, o vermelho fica na direita.
+A ideia é escolher como você segura o cubo e responder, de memória, a cor de uma face que não está escolhida. Dá para começar com as duas cores fixas e ir soltando: cima aleatória, frente aleatória, ou as duas. Cada combinação guarda a própria sequência, o recorde e os acertos.
 
-A interface inteira tem português e inglês.
+Com branco em cima e verde na frente, o ciclo visto de cima, no sentido horário, é verde, vermelho, azul, laranja, e embaixo fica amarelo. Com amarelo em cima e verde na frente, a direita vira laranja: verde, laranja, azul, vermelho, e embaixo fica branco.
+
+Memorizar sequência mostra esse ciclo da orientação atual, começando pela cor que está na frente. O painel cobre o quiz e, ao fechar, começa outra pergunta. Some quando cima e frente estão as duas aleatórias, porque aí não há uma sequência fixa para guardar. Cores opostas liga e desliga as faces de trás e de baixo no quiz. Desligado, as perguntas ficam só na esquerda e na direita.
+
+A interface inteira está em português e inglês.
 
 ## Rodar
 
@@ -16,25 +20,21 @@ npm test
 npm run dev
 ```
 
-## Publicar no GitHub Pages
-
-O build usa caminhos relativos (`base: './'`), então funciona no endereço de projeto (`usuario.github.io/nome-do-repo/`).
-
-1. Envie o repositório para o GitHub, com o `package-lock.json`.
-2. Em Settings → Pages → Build and deployment, escolha **GitHub Actions**.
-3. O workflow `.github/workflows/pages.yml` publica a cada push na branch `main` ou `master`.
-
 ---
 
 # Cube Color Trainer
 
-A static 3x3 color trainer. There is no backend: scores stay in the browser, and the site is ready for GitHub Pages.
+[Open the trainer](https://ancosta1995.github.io/cube-color-trainer/)
 
-Pick the top color and the front color. Either one can stay fixed or turn random on each question. Shortcuts cover white on top, white on the bottom, blue on top, and blue on the bottom. The quiz asks for the left, the right, the back, and the bottom when the selected shortcut does not already give that color away.
+A drill for the colors of a 3x3 cube in the Western Rubik scheme: white opposite yellow, red opposite orange, blue opposite green. There is no backend. Scores stay in the browser.
 
-Colors follow the Western Rubik scheme: white opposite yellow, red opposite orange, blue opposite green. With white on top and green in front, red is on the right.
+You choose how you hold the cube, then answer the color of a face you did not pick. Start with both colors fixed, then let go of one or both: random top, random front, or both. Each combination keeps its own streak, best, and hit count.
 
-The whole interface is available in Portuguese and English.
+With white on top and green in front, the view from above, clockwise, is green, red, blue, orange, and the bottom is yellow. With yellow on top and green in front, the right face becomes orange: green, orange, blue, red, and the bottom is white.
+
+Memorize the sequence shows that cycle for the current hold, starting at the front color. The panel covers the quiz, and closing it starts the next question. It hides when both top and front are random, because there is no fixed sequence to keep. Opposite colors turns the back and bottom questions on or off. Off, the quiz only asks for the left and the right.
+
+The whole interface is in Portuguese and English.
 
 ## Run
 
@@ -43,11 +43,3 @@ npm install
 npm test
 npm run dev
 ```
-
-## GitHub Pages
-
-The build uses relative paths (`base: './'`), so it works at a project URL (`user.github.io/repo-name/`).
-
-1. Push the repo to GitHub, including `package-lock.json`.
-2. In Settings → Pages → Build and deployment, choose **GitHub Actions**.
-3. `.github/workflows/pages.yml` deploys on every push to `main` or `master`.

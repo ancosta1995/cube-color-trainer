@@ -17,16 +17,17 @@ export const copy = {
     summaryTop: (name) => `Cima aleatória. ${name.charAt(0).toUpperCase()}${name.slice(1)} na frente.`,
     summaryFront: (name) => `${name.charAt(0).toUpperCase()}${name.slice(1)} em cima. Frente aleatória.`,
     randomHint: 'Cima e frente ficam à vista, porque podem mudar.',
-    presets: {
-      'white-top': 'Branco em cima',
-      'white-bottom': 'Branco embaixo',
-      'blue-top': 'Azul em cima',
-      'blue-bottom': 'Azul embaixo',
-    },
-    notes: {
-      'white-bottom': 'Branco fica embaixo, então em cima é amarelo.',
-      'blue-bottom': 'Azul fica embaixo, então em cima é verde.',
-    },
+    study: 'Memorizar sequência',
+    studyTitle: 'Memorizar sequência',
+    studyClose: 'Fechar',
+    studyLead: 'Memorize e feche. Ao fechar, começa outra pergunta, então a sequência não fica aberta na hora de responder.',
+    clockwise: 'De cima, no sentido horário, começando pela frente.',
+    oppositeColors: 'Cores opostas',
+    oppositeHelpLabel: 'Explicar cores opostas',
+    oppositeHelp:
+      'Ligado, o quiz também pergunta a de trás e a de baixo. Desligado, fica só esquerda e direita, para quem já sabe que a de trás é a oposta da frente e a de baixo é a oposta de cima.',
+    randomSheet: 'Esta é a orientação desta pergunta. A próxima pode mudar.',
+    bottomLine: (name) => `Embaixo fica ${name}.`,
     qLead: 'Qual é a cor da face',
     qFace: {
       U: 'de cima?',
@@ -38,8 +39,11 @@ export const copy = {
     },
     faces: {
       U: 'cima',
+      D: 'baixo',
       F: 'frente',
+      B: 'trás',
       R: 'direita',
+      L: 'esquerda',
     },
     colors: {
       white: 'branco',
@@ -80,16 +84,17 @@ export const copy = {
     summaryTop: (name) => `Random top. ${name.charAt(0).toUpperCase()}${name.slice(1)} in front.`,
     summaryFront: (name) => `${name.charAt(0).toUpperCase()}${name.slice(1)} on top. Random front.`,
     randomHint: 'Top and front stay visible, because they can change.',
-    presets: {
-      'white-top': 'White on top',
-      'white-bottom': 'White on bottom',
-      'blue-top': 'Blue on top',
-      'blue-bottom': 'Blue on bottom',
-    },
-    notes: {
-      'white-bottom': 'White stays on the bottom, so yellow is on top.',
-      'blue-bottom': 'Blue stays on the bottom, so green is on top.',
-    },
+    study: 'Memorize the sequence',
+    studyTitle: 'Memorize the sequence',
+    studyClose: 'Close',
+    studyLead: 'Memorize it, then close. Closing starts the next question, so the sequence is not open while you answer.',
+    clockwise: 'From above, clockwise, starting at the front.',
+    oppositeColors: 'Opposite colors',
+    oppositeHelpLabel: 'Explain opposite colors',
+    oppositeHelp:
+      'On, the quiz also asks for the back and the bottom. Off, it only asks for the left and the right, if you already know the back is the opposite of the front and the bottom is the opposite of the top.',
+    randomSheet: 'This is the orientation for this question. The next one may change.',
+    bottomLine: (name) => `The bottom is ${name}.`,
     qLead: 'What color is the',
     qFace: {
       U: 'top face?',
@@ -101,8 +106,11 @@ export const copy = {
     },
     faces: {
       U: 'top',
+      D: 'bottom',
       F: 'front',
+      B: 'back',
       R: 'right',
+      L: 'left',
     },
     colors: {
       white: 'white',

@@ -31,14 +31,6 @@ export const INK = {
   green: '#f3fff7',
 }
 
-// namesBottom: the preset label states the bottom color, so that face is not quizzed.
-export const PRESETS = [
-  { id: 'white-top', top: 'white', front: 'green', namesBottom: false },
-  { id: 'white-bottom', top: 'yellow', front: 'green', namesBottom: true },
-  { id: 'blue-top', top: 'blue', front: 'white', namesBottom: false },
-  { id: 'blue-bottom', top: 'green', front: 'white', namesBottom: true },
-]
-
 const VECTOR = {
   white: [0, 1, 0],
   yellow: [0, -1, 0],
@@ -93,14 +85,13 @@ export function layout(top, front) {
   return faces
 }
 
-export function namesBottom(top, front) {
-  return PRESETS.some((item) => item.namesBottom && item.top === top && item.front === front)
+export function quizFaces(askOpposites = true) {
+  return askOpposites ? ['L', 'R', 'B', 'D'] : ['L', 'R']
 }
 
-export function quizFaces(top, front, hideBottom = false) {
-  const faces = ['L', 'R', 'B']
-  if (!hideBottom) faces.push('D')
-  return faces
+export function sideOrder(top, front) {
+  const faces = layout(top, front)
+  return ['F', 'R', 'B', 'L'].map((face) => ({ face, color: faces[face] }))
 }
 
 function pick(list, random) {

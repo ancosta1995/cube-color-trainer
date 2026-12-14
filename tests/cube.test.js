@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { COLORS, OPPOSITE, layout, quizFaces, rollOrientation, validFronts } from '../src/cube.js'
+import { COLORS, OPPOSITE, layout, quizFaces, rollOrientation, sideOrder, validFronts } from '../src/cube.js'
 import { normalize } from '../src/storage.js'
 
 test('reference hold is white top, green front, red right', () => {
@@ -60,25 +60,30 @@ test('every legal hold uses each color once and keeps opposite pairs', () => {
   }
 })
 
-test('the quiz never asks the two faces the holder already chose', () => {
-  for (const top of COLORS) {
-    for (const front of validFronts(top)) {
-      const asked = quizFaces(top, front)
-      assert.equal(asked.includes('U'), false)
-      assert.equal(asked.includes('F'), false)
-      assert.equal(asked.includes('L'), true)
-      assert.equal(asked.includes('R'), true)
-      assert.equal(asked.includes('B'), true)
-    }
-  }
+test('the quiz asks four faces, and only left and right when opposites are off', () => {
+  assert.deepEqual(quizFaces(true), ['L', 'R', 'B', 'D'])
+  assert.deepEqual(quizFaces(false), ['L', 'R'])
 })
 
-test('the bottom face is skipped only when that preset is the active hold', () => {
-  assert.equal(quizFaces('yellow', 'green', true).includes('D'), false)
-  assert.equal(quizFaces('green', 'white', true).includes('D'), false)
-  assert.equal(quizFaces('yellow', 'green').includes('D'), true)
-  assert.equal(quizFaces('white', 'green').includes('D'), true)
-  assert.equal(quizFaces('red', 'white').includes('D'), true)
+test('the clockwise sequence starts at whatever color is in front', () => {
+  assert.deepEqual(
+    sideOrder('yellow', 'red').map((item) => item.color),
+    ['red', 'green', 'orange', 'blue'],
+  )
+})
+
+test('yellow on top and green in front runs green, orange, blue, red clockwise', () => {
+  assert.deepEqual(
+    sideOrder('yellow', 'green').map((item) => item.color),
+    ['green', 'orange', 'blue', 'red'],
+  )
+})
+
+test('white on top and green in front runs green, red, blue, orange clockwise', () => {
+  assert.deepEqual(
+    sideOrder('white', 'green').map((item) => item.color),
+    ['green', 'red', 'blue', 'orange'],
+  )
 })
 
 test('a random front keeps the chosen top and stays a legal neighbor', () => {

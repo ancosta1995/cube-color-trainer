@@ -5,12 +5,11 @@ import {
   COLORS,
   HEX,
   INK,
-  PRESETS,
   layout,
-  namesBottom,
   preferredFront,
   quizFaces,
   rollOrientation,
+  sideOrder,
   validFronts,
 } from './cube.js'
 import { copy } from './i18n.js'
@@ -22,6 +21,11 @@ const phase = ref('ask')
 const picked = ref(null)
 const confirmingReset = ref(false)
 const confirmButton = ref(null)
+const studyOpen = ref(false)
+const studyButton = ref(null)
+const studyCloseButton = ref(null)
+const oppositeTip = ref(false)
+const oppositeRow = ref(null)
 
 let timer = 0
 let round = 0
@@ -36,10 +40,8 @@ const orientationKey = computed(() => {
 })
 const stat = computed(() => store.stats[orientationKey.value] ?? emptyStat())
 const fronts = computed(() => validFronts(store.top))
-const activePreset = computed(() => {
-  if (store.randomTop || store.randomFront) return null
-  return PRESETS.find((preset) => preset.top === store.top && preset.front === store.front) ?? null
-})
+const studyItems = computed(() => sideOrder(store.top, store.front))
+const canMemorize = computed(() => !(store.randomTop && store.randomFront))
 const holdLine = computed(() => {
   if (store.randomTop && store.randomFront) return t.value.summaryBoth
   if (store.randomTop) return t.value.summaryTop(t.value.colors[store.front])
@@ -91,6 +93,26 @@ watch(confirmingReset, async (open) => {
   confirmButton.value?.focus()
 })
 
+watch(
+  () => store.showOpposites,
+  () => {
+    if (!quizFaces(store.showOpposites).includes(questionFace.value)) nextQuestion(false)
+  },
+)
+
+watch(studyOpen, async (open) => {
+  if (open) {
+    round += 1
+    clearTimeout(timer)
+    await nextTick()
+    studyCloseButton.value?.focus()
+    return
+  }
+  nextQuestion()
+  await nextTick()
+  studyButton.value?.focus()
+})
+
 function ensureStat() {
   if (!store.stats[orientationKey.value]) {
     store.stats[orientationKey.value] = emptyStat()
@@ -106,8 +128,7 @@ function nextQuestion(roll = true) {
     store.top = next.top
     store.front = next.front
   }
-  const hideBottom = !store.randomTop && !store.randomFront && namesBottom(store.top, store.front)
-  const pool = quizFaces(store.top, store.front, hideBottom)
+  const pool = quizFaces(store.showOpposites)
   let face = pool[Math.floor(Math.random() * pool.length)]
   if (pool.length > 1) {
     while (face === questionFace.value) {
@@ -206,29 +227,27 @@ function setRandomFront() {
   nextQuestion(false)
 }
 
-function applyPreset(preset) {
-  if (
-    !store.randomTop &&
-    !store.randomFront &&
-    store.top === preset.top &&
-    store.front === preset.front
-  ) {
-    return
-  }
-  store.randomTop = false
-  store.randomFront = false
-  store.top = preset.top
-  store.front = preset.front
-  nextQuestion(false)
-}
-
 function resetScore() {
   store.stats[orientationKey.value] = emptyStat()
   confirmingReset.value = false
 }
 
+function onPointerDown(event) {
+  if (!oppositeTip.value) return
+  if (oppositeRow.value?.contains(event.target)) return
+  oppositeTip.value = false
+}
+
 function onKey(event) {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+  if (studyOpen.value) {
+    if (event.key === 'Escape') studyOpen.value = false
+    return
+  }
+  if (event.key === 'Escape' && oppositeTip.value) {
+    oppositeTip.value = false
+    return
+  }
   if (event.key === 'Escape' && confirmingReset.value) {
     confirmingReset.value = false
     return
@@ -243,17 +262,19 @@ nextQuestion()
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)
+  window.addEventListener('pointerdown', onPointerDown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('pointerdown', onPointerDown)
   clearTimeout(timer)
 })
 </script>
 
 <template>
   <main class="app">
-    <header class="top">
+    <header class="top" :inert="studyOpen">
       <h1>{{ t.title }}</h1>
       <div class="langs" role="group" :aria-label="t.language">
         <button type="button" :aria-pressed="store.lang === 'pt'" @click="store.lang = 'pt'">
@@ -265,23 +286,19 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <section class="hold" :aria-label="t.hold">
-      <div class="presets" role="group" :aria-label="t.hold">
+    <section class="hold" :aria-label="t.hold" :inert="studyOpen">
+      <div class="hold-bar">
+        <p class="hold-line">{{ holdLine }}</p>
         <button
-          v-for="preset in PRESETS"
-          :key="preset.id"
+          v-if="canMemorize"
+          ref="studyButton"
           type="button"
-          class="preset"
-          :aria-pressed="activePreset?.id === preset.id"
-          @click="applyPreset(preset)"
+          class="study-open"
+          @click="studyOpen = true"
         >
-          {{ t.presets[preset.id] }}
+          {{ t.study }}
         </button>
       </div>
-      <p class="hold-line">{{ holdLine }}</p>
-      <p v-if="activePreset && t.notes[activePreset.id]" class="note">
-        {{ t.notes[activePreset.id] }}
-      </p>
 
       <fieldset>
         <legend>{{ t.onTop }}</legend>
@@ -336,7 +353,7 @@ onBeforeUnmount(() => {
       </fieldset>
     </section>
 
-    <div class="play">
+    <div class="play" :inert="studyOpen">
       <section class="stage">
         <div class="cube-wrap">
           <span class="tag tag-top">{{ t.faces.U }}</span>
@@ -369,6 +386,33 @@ onBeforeUnmount(() => {
       </section>
 
       <section class="quiz">
+        <div ref="oppositeRow" class="opposite-row">
+          <span id="opposite-label">{{ t.oppositeColors }}</span>
+          <button
+            type="button"
+            class="tip-button"
+            :aria-expanded="oppositeTip"
+            aria-controls="opposite-tip"
+            :aria-label="t.oppositeHelpLabel"
+            @click="oppositeTip = !oppositeTip"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            class="visibility"
+            role="switch"
+            aria-labelledby="opposite-label"
+            :aria-checked="store.showOpposites"
+            @click="store.showOpposites = !store.showOpposites"
+          >
+            <span class="switch" :class="{ on: store.showOpposites }" aria-hidden="true" />
+          </button>
+          <p v-if="oppositeTip" id="opposite-tip" class="tip" role="tooltip">
+            {{ t.oppositeHelp }}
+          </p>
+        </div>
+
         <p class="score">
           <span data-testid="streak"><strong>{{ stat.streak }}</strong> {{ t.streak }}</span>
           <span data-testid="best"><strong>{{ stat.best }}</strong> {{ t.best }}</span>
@@ -420,6 +464,50 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </section>
+    </div>
+
+    <div v-if="studyOpen" class="sheet-backdrop" @click.self="studyOpen = false">
+      <div
+        class="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="study-title"
+      >
+        <h2 id="study-title">{{ t.studyTitle }}</h2>
+        <p class="sheet-lead">{{ t.studyLead }}</p>
+        <p class="sheet-hold">{{ holdLine }}</p>
+        <p v-if="randomHold" class="sheet-note">{{ t.randomSheet }}</p>
+
+        <ol class="ring">
+          <li v-for="(item, index) in studyItems" :key="item.face">
+            <span
+              class="ring-chip"
+              :style="{ background: HEX[item.color], color: INK[item.color] }"
+            >
+              {{ t.colors[item.color] }}
+            </span>
+            <span class="ring-face">{{ t.faces[item.face] }}</span>
+          </li>
+        </ol>
+        <p class="sheet-note">{{ t.clockwise }}</p>
+        <p class="opposite-line">
+          <span
+            class="mini-chip"
+            :style="{ background: HEX[faces.D] }"
+            aria-hidden="true"
+          />
+          {{ t.bottomLine(t.colors[faces.D]) }}
+        </p>
+
+        <button
+          ref="studyCloseButton"
+          type="button"
+          class="sheet-close"
+          @click="studyOpen = false"
+        >
+          {{ t.studyClose }}
+        </button>
+      </div>
     </div>
   </main>
 </template>

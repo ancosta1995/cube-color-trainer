@@ -15,6 +15,7 @@ export function defaultState() {
     front: 'green',
     randomTop: false,
     randomFront: false,
+    showOpposites: true,
     stats: {},
   }
 }
@@ -40,6 +41,7 @@ export function normalize(raw) {
   if (COLOR_SET.has(raw.top)) state.top = raw.top
   state.randomTop = raw.randomTop === true
   state.randomFront = raw.randomFront === true
+  if (typeof raw.showOpposites === 'boolean') state.showOpposites = raw.showOpposites
 
   const fronts = validFronts(state.top)
   state.front = fronts.includes(raw.front) ? raw.front : preferredFront(state.top)
